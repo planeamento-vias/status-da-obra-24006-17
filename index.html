@@ -283,5 +283,23 @@ if(g){mostra(false);abrir(g,true).then(ok=>{if(!ok){try{localStorage.removeItem(
 })();
 
 </script>
+<div id="vitrona-offline-status" role="status" hidden style="position:fixed;bottom:1rem;left:1rem;z-index:99999;background:#16314a;color:white;padding:.6rem .8rem;border-radius:.4rem;font:14px system-ui;max-width:calc(100% - 2rem)"></div>
+<script>
+(() => {
+  const status = document.getElementById('vitrona-offline-status');
+  const usingSavedCopy = () => {
+    document.documentElement.dataset.vitronaSavedCopy = 'true';
+    status.hidden = false;
+    status.textContent = 'Cópia guardada. Confirma a data no painel.';
+  };
+  if (document.documentElement.hasAttribute('data-vitrona-cached') || !navigator.onLine) usingSavedCopy();
+  window.addEventListener('offline', usingSavedCopy);
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('./sw.js')
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => { document.documentElement.dataset.vitronaOfflineReady = 'true'; })
+    .catch((error) => console.warn('Modo offline indisponível.', error));
+})();
+</script>
 </body>
 </html>
